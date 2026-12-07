@@ -1,12 +1,20 @@
 {
   "manifest_version": 3,
   "name": "Triage Sniper",
-  "version": "1.0",
+  "version": "1.1",
   "description": "Refresh DCS Triage to see new tickets",
-  "permissions": ["alarms", "activeTab", "tabs", "storage"],
+  "permissions": ["activeTab", "tabs", "storage", "scripting"],
+  "host_permissions": ["https://gatech.service-now.com/*"],
   "background": {
     "service_worker": "background.js"
   },
+  "content_scripts": [
+    {
+      "matches": ["https://gatech.service-now.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
   "action": {
     "default_popup": "popup.html"
   }

@@ -33,26 +33,43 @@ function updateCountdown() {
     `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
+let statusPoll;
+
 function showCountdown(state) {
   clearInterval(countdownTimer);
   if (!state?.active || !state.intervalMs || !state.nextRefreshAt) {
+    clearInterval(statusPoll);
+    statusPoll = null;
     countdownElement.hidden = true;
     stopButton.hidden = true;
     startButton.hidden = false;
-    // intervalField.hidden = false;
     return;
   }
 
-  intervalMs = state.intervalMs;
-  nextRefreshAt = state.nextRefreshAt;
-
-  countdownElement.hidden = false;
   stopButton.hidden = false;
   startButton.hidden = true;
-  // intervalField.hidden = true;
 
+  // Keep checking with the extension so the popup notices when you leave
+  // or come back to the page.
+  if (!statusPoll) statusPoll = setInterval(pollStatus, 1000);
+
+  if (state.paused) {
+    countdownElement.hidden = true;
+    setStatus("Paused: go back to the page you started on to resume.");
+    return;
+  }
+
+  if (statusElement.textContent.startsWith("Paused")) setStatus("");
+  intervalMs = state.intervalMs;
+  nextRefreshAt = state.nextRefreshAt;
+  countdownElement.hidden = false;
   updateCountdown();
   countdownTimer = setInterval(updateCountdown, 1000);
+}
+
+async function pollStatus() {
+  const state = await chrome.runtime.sendMessage({ action: "status" });
+  showCountdown(state);
 }
 
 startButton.addEventListener("click", async () => {
@@ -66,6 +83,9 @@ startButton.addEventListener("click", async () => {
     setStatus("Enter an interval of at least 10 seconds.");
     return;
   }
+
+  // Remember the chosen interval so the popup shows it next time.
+  await chrome.storage.local.set({ savedIntervalMs: intervalMs });
 
   const [tab] = await chrome.tabs.query({
     active: true,
@@ -83,11 +103,16 @@ startButton.addEventListener("click", async () => {
     return;
   }
 
-  await chrome.runtime.sendMessage({
+  const res = await chrome.runtime.sendMessage({
     action: "start",
     tabId: tab.id,
     intervalMs
   });
+
+  if (!res?.ok) {
+    setStatus(`Couldn't start: ${res?.error || "unknown error"}`);
+    return;
+  }
 
   setStatus("Refreshing started.");
   showCountdown({
@@ -100,8 +125,19 @@ startButton.addEventListener("click", async () => {
 stopButton.addEventListener("click", async () => {
   await chrome.runtime.sendMessage({ action: "stop" });
   showCountdown(null);
+  statusPoll = null;
   setStatus("Refreshing stopped.");
 });
 
+function fillInterval(ms) {
+  if (!ms) return;
+  const totalSeconds = Math.round(ms / 1000);
+  document.getElementById("minutes").value = Math.floor(totalSeconds / 60);
+  document.getElementById("seconds").value = totalSeconds % 60;
+}
+
 setStatus("");
+chrome.storage.local.get("savedIntervalMs").then(({ savedIntervalMs }) =>
+  fillInterval(savedIntervalMs)
+);
 chrome.runtime.sendMessage({ action: "status" }).then(showCountdown);
