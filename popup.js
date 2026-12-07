@@ -7,6 +7,8 @@ const remainingTimeElement = document.getElementById("remaining-time");
 const startButton = document.getElementById("start");
 const stopButton = document.getElementById("stop");
 const intervalField = document.getElementById("interval-field");
+const flashNewTicketsCheckbox = document.getElementById("flash-new-tickets");
+const soundEffectsCheckbox = document.getElementById("sound-effects");
 
 let countdownTimer;
 let nextRefreshAt;
@@ -79,8 +81,8 @@ startButton.addEventListener("click", async () => {
 
   if (!Number.isInteger(minutes) || minutes < 0 ||
       !Number.isInteger(seconds) || seconds < 0 || seconds > 59 ||
-      intervalMs < 10000) {
-    setStatus("Enter an interval of at least 10 seconds.");
+      intervalMs < 1000) {
+    setStatus("Enter an interval of at least 1 second.");
     return;
   }
 
@@ -129,6 +131,20 @@ stopButton.addEventListener("click", async () => {
   setStatus("Refreshing stopped.");
 });
 
+function saveAlertSetting(checkbox, key) {
+  checkbox.addEventListener("change", async () => {
+    try {
+      await chrome.storage.local.set({ [key]: checkbox.checked });
+    } catch (error) {
+      checkbox.checked = !checkbox.checked;
+      setStatus(`Couldn't update setting: ${error.message || error}`);
+    }
+  });
+}
+
+saveAlertSetting(flashNewTicketsCheckbox, "flashNewTickets");
+saveAlertSetting(soundEffectsCheckbox, "soundEffects");
+
 function fillInterval(ms) {
   if (!ms) return;
   const totalSeconds = Math.round(ms / 1000);
@@ -137,7 +153,13 @@ function fillInterval(ms) {
 }
 
 setStatus("");
-chrome.storage.local.get("savedIntervalMs").then(({ savedIntervalMs }) =>
-  fillInterval(savedIntervalMs)
-);
+chrome.storage.local.get([
+  "savedIntervalMs",
+  "flashNewTickets",
+  "soundEffects"
+]).then((settings) => {
+  fillInterval(settings.savedIntervalMs);
+  flashNewTicketsCheckbox.checked = settings.flashNewTickets !== false;
+  soundEffectsCheckbox.checked = settings.soundEffects !== false;
+});
 chrome.runtime.sendMessage({ action: "status" }).then(showCountdown);
