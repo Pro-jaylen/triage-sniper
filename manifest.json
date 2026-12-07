@@ -1,7 +1,13 @@
 {
   "manifest_version": 3,
   "name": "Triage Sniper",
-  "version": "1.1",
+  "version": "1.0",
+  "icons": {
+    "16": "assets/favicon/icon16.png",
+    "32": "assets/favicon/icon32.png",
+    "48": "assets/favicon/icon48.png",
+    "128": "assets/favicon/icon128.png"
+  },
   "description": "Refresh DCS Triage to see new tickets",
   "permissions": ["activeTab", "tabs", "storage", "scripting"],
   "host_permissions": ["https://gatech.service-now.com/*"],
