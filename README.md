@@ -21,5 +21,5 @@ Font: [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P)
 
 - [x] Refresh on interval
 - [ ] Show countdown overlay on page
-- [ ] Detect new tickets and play sound
+- [x] Detect new tickets and play sound
 - [ ] Open new tickets in new tabs
