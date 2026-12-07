@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Triage Sniper",
+  "version": "1.0",
+  "description": "Refresh DCS Triage to see new tickets",
+  "permissions": ["alarms", "activeTab", "tabs", "storage"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  }
+}

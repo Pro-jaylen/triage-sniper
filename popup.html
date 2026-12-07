@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+
+  <link rel="stylesheet" href="styles.css">
+  <link href="assets/nes.min.css" rel="stylesheet" />
+  <link href="assets/press-start-2p.css" rel="stylesheet">
+</head>
+<body>
+  <div class="nes-container with-title is-centered" id="main-container">
+    <p class="title">Triage Sniper</p>
+
+    <div class="nes-field" id="interval-field">
+      <label for="minutes">Interval</label>
+      <div class="interval-inputs">
+        <input type="number" id="minutes" value="1" min="0" step="1" class="nes-input" aria-label="Minutes">
+        <span>min</span>
+        <input type="number" id="seconds" value="0" min="0" max="59" step="1" class="nes-input" aria-label="Seconds">
+        <span>sec</span>
+      </div>
+    </div>
+
+
+
+    <button type="button" class="nes-btn is-success" id="start">Start</button>
+    <button type="button" class="nes-btn is-error" id="stop" hidden>Stop</button>
+
+    <div id="countdown" class="countdown" hidden>
+      <progress id="countdown-progress" class="nes-progress is-primary" value="100" max="100"></progress>
+      <span id="remaining-time">--:--</span>
+    </div>
+
+    <p id="status" class="nes-container is-rounded" hidden></p>
+
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
